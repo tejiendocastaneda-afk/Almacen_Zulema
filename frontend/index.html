@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Almacén Zulema</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<script src="/js/api.js"></script>
+<script>if(!Z.getToken()) window.location.href='/login.html';</script>
+
+<div class="tc-app">
+
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <aside class="tc-sidebar">
+    <div class="tc-brand">
+      <div class="tc-brand-logo">
+        <div class="tc-brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 01-8 0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tc-brand-name">Almacén Zulema</div>
+        </div>
+      </div>
+      <div class="tc-brand-sub">Sistema de gestión</div>
+    </div>
+
+    <nav class="tc-nav">
+      <div class="tc-nav-sec">Principal</div>
+      <button class="tc-nav-item active" data-pagina="dashboard" onclick="navegarA('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span class="lbl">Dashboard</span>
+      </button>
+      <button class="tc-nav-item" data-pagina="pos" onclick="navegarA('pos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 12h2M8 16h6"/><circle cx="16" cy="12" r="1"/></svg>
+        <span class="lbl">POS / Ventas</span>
+      </button>
+      <button class="tc-nav-item" data-pagina="apartados" onclick="navegarA('apartados')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 4V2M16 4V2"/></svg>
+        <span class="lbl">Apartados</span>
+        <span class="badge" id="badge-apartados" style="display:none">!</span>
+      </button>
+      <button class="tc-nav-item" data-pagina="inventario" onclick="navegarA('inventario')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 19V7l9-4 9 4v12"/><path d="M9 12v7M15 12v7M3 12h18"/></svg>
+        <span class="lbl">Inventario</span>
+        <span class="badge amber" id="badge-inv" style="display:none">0</span>
+      </button>
+
+      <div class="tc-nav-sec">Gestión</div>
+      <button class="tc-nav-item" data-pagina="clientes" onclick="navegarA('clientes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 20c0-4 2.7-7 6-7s6 3 6 7"/><circle cx="18" cy="8" r="3"/><path d="M22 18c0-2.7-1.8-5-4-5"/></svg>
+        <span class="lbl">Clientes</span>
+      </button>
+      <button class="tc-nav-item" data-pagina="proveedores" onclick="navegarA('proveedores')" data-rol="admin,propietario">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span class="lbl">Proveedores</span>
+      </button>
+      <button class="tc-nav-item" data-pagina="contabilidad" onclick="navegarA('contabilidad')" data-rol="admin,propietario">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 10h8M8 14h5"/><path d="M16 14l2 2 4-4"/></svg>
+        <span class="lbl">Contabilidad</span>
+      </button>
+
+      <div class="tc-nav-sec" data-rol="admin">Admin</div>
+      <button class="tc-nav-item" data-pagina="usuarios" onclick="navegarA('usuarios')" data-rol="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="lbl">Usuarios</span>
+      </button>
+    </nav>
+
+    <div class="tc-sidebar-footer">
+      <div class="tc-avatar" id="sidebar-avatar">ZU</div>
+      <div class="footer-info" style="flex:1;min-width:0">
+        <div class="nombre" id="sidebar-nombre">Cargando...</div>
+        <div class="rol" id="sidebar-rol">—</div>
+      </div>
+      <button class="btn-logout" onclick="logout()" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════ MAIN ═══════ -->
+  <main class="tc-main">
+    <div class="tc-topbar">
+      <div style="font-size:15px;font-weight:600;flex:1" id="topbar-title">Dashboard</div>
+      <div style="font-size:12px;color:var(--g500)" id="fecha-hoy"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="/api/excel/ventas" class="btn btn-ghost" style="font-size:12px" data-rol="admin,propietario">↓ Ventas Excel</a>
+        <a href="/api/excel/productos" class="btn btn-ghost" style="font-size:12px" data-rol="admin,propietario">↓ Productos Excel</a>
+        <button class="btn btn-primary" id="btn-accion" style="font-size:13px" onclick="accionPrincipal()">Nueva venta</button>
+      </div>
+    </div>
+
+    <div class="tc-content">
+      <div id="alerta-apartados" style="display:none"></div>
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">Ventas hoy</div><div class="kpi-val morado" id="kpi-hoy">$ —</div></div>
+          <div class="kpi"><div class="kpi-lbl">Ingresos del mes</div><div class="kpi-val morado" id="kpi-mes">$ —</div></div>
+          <div class="kpi"><div class="kpi-lbl">Utilidad del mes</div><div class="kpi-val verde" id="kpi-util">$ —</div></div>
+          <div class="kpi"><div class="kpi-lbl">Saldo apartados</div><div class="kpi-val amber" id="kpi-apSaldo">$ —</div></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Ventas recientes</span><span class="card-link" onclick="navegarA('pos')">Ir al POS →</span></div>
+            <div id="dash-ventas"><div class="loader-wrap"><div class="loader"></div></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Apartados urgentes</span><span class="card-link" onclick="navegarA('apartados')">Ver todos →</span></div>
+              <div id="dash-apartados"><div class="loader-wrap"><div class="loader"></div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Stock bajo</span><span class="card-link" onclick="navegarA('inventario')">Reponer →</span></div>
+              <div id="dash-stock"><div class="loader-wrap"><div class="loader"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" data-rol="admin,propietario">
+          <div class="card-header"><span class="card-title">Ventas por método de pago</span></div>
+          <div id="dash-metodos"><div class="loader-wrap"><div class="loader"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ── POS ── -->
+      <div class="page" id="page-pos">
+        <div class="pos-layout">
+          <div class="pos-left">
+            <div class="filtros-bar" style="margin-bottom:10px">
+              <input class="search-input" placeholder="🔍 Buscar por nombre o código..." style="flex:1;min-width:140px" oninput="POS.search(this.value)">
+              <select class="select" style="width:auto" id="pos-cliente"><option value="">Consumidor final</option></select>
+            </div>
+            <div class="filtros-bar" id="pos-categorias"></div>
+            <div class="prod-grid" id="pos-grilla"><div class="loader-wrap" style="grid-column:1/-1"><div class="loader"></div></div></div>
+          </div>
+          <div class="pos-right">
+            <div class="carrito-header">
+              <span class="carrito-titulo">🛒 Carrito</span>
+              <button class="btn btn-ghost btn-sm" onclick="posLimpiar()">Limpiar</button>
+            </div>
+            <div class="carrito-items" id="carrito-items">
+              <div class="carrito-vacio">👜 Agrega productos al carrito</div>
+            </div>
+            <div class="carrito-footer">
+              <div style="font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Método de pago</div>
+              <div class="metodos-wrap" id="pos-metodos"></div>
+              <div id="pos-recargo-row" style="display:none;justify-content:space-between;font-size:12px;color:#92400E;margin-bottom:4px;background:var(--a50);padding:5px 8px;border-radius:7px">
+                <span id="pos-recargo-label">Recargo</span>
+                <span id="pos-recargo-val" style="font-weight:700"></span>
+              </div>
+              <div class="total-row"><span>Subtotal</span><span id="pos-subtotal" class="total-val">$ 0</span></div>
+              <div class="total-row grande"><span>Total</span><span id="pos-total" class="total-val">$ 0</span></div>
+              <button class="btn btn-primary" id="btn-cobrar" style="width:100%;margin-top:12px;padding:12px;font-size:14px;justify-content:center" disabled onclick="posCobrar()">
+                💳 Cobrar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── APARTADOS ── -->
+      <div class="page" id="page-apartados">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <div class="filtros-bar" id="ap-filtros" style="margin-bottom:0"></div>
+          <button class="btn btn-primary btn-sm" onclick="APARTADOS.crear()">+ Nuevo apartado</button>
+        </div>
+        <div class="kpi-grid" id="ap-stats"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px" id="apartados-lista">
+          <div class="loader-wrap"><div class="loader"></div></div>
+        </div>
+      </div>
+
+      <!-- ── INVENTARIO ── -->
+      <div class="page" id="page-inventario">
+        <div class="filtros-bar">
+          <input class="search-input" placeholder="🔍 Buscar por nombre, código o color..." style="flex:1" oninput="INVENTARIO.buscar(this.value)">
+          <select class="select" style="width:auto" onchange="INVENTARIO.filtrar(this.value)">
+            <option value="">Todo el stock</option>
+            <option value="bajo">Stock bajo (≤3)</option>
+            <option value="agotado">Agotados</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="INVENTARIO.nuevo()" data-rol="admin,propietario">+ Nuevo producto</button>
+        </div>
+        <div class="kpi-grid" id="inv-stats"></div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th style="width:44px"></th><th>Código</th><th>Producto</th><th>Categoría</th><th>Talla</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+              <tbody id="inv-tabla-body"><tr><td colspan="8" style="text-align:center;padding:30px"><div class="loader" style="margin:auto"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Últimos movimientos</span></div>
+            <div id="inv-movimientos"><div class="loader-wrap"><div class="loader"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CLIENTES ── -->
+      <div class="page" id="page-clientes">
+        <div class="filtros-bar">
+          <input class="search-input" placeholder="🔍 Buscar por nombre, cédula o teléfono..." style="flex:1" oninput="cargarClientes(this.value)">
+          <button class="btn btn-primary btn-sm" onclick="modalNuevoCliente()">+ Nuevo cliente</button>
+        </div>
+        <div id="clientes-contenido"><div class="loader-wrap"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- ── PROVEEDORES ── -->
+      <div class="page" id="page-proveedores">
+        <div class="filtros-bar" style="justify-content:flex-end">
+          <button class="btn btn-primary btn-sm" onclick="modalNuevoProveedor()">+ Nuevo proveedor</button>
+        </div>
+        <div id="prov-contenido"><div class="loader-wrap"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- ── CONTABILIDAD ── -->
+      <div class="page" id="page-contabilidad">
+        <div class="kpi-grid" style="margin-bottom:14px">
+          <div class="kpi"><div class="kpi-lbl">Ingresos del mes</div><div class="kpi-val verde" id="cont-ing">$ —</div></div>
+          <div class="kpi"><div class="kpi-lbl">Egresos del mes</div><div class="kpi-val rojo" id="cont-eg">$ —</div></div>
+          <div class="kpi"><div class="kpi-lbl">Utilidad neta</div><div class="kpi-val verde" id="cont-util">$ —</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;justify-content:flex-end">
+          <button class="btn btn-danger btn-sm" onclick="modalNuevoMovimiento('egreso')">− Registrar gasto</button>
+          <button class="btn btn-primary btn-sm" onclick="modalNuevoMovimiento('ingreso')">+ Registrar ingreso</button>
+        </div>
+        <div id="cont-movimientos"><div class="loader-wrap"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- ── USUARIOS ── -->
+      <div class="page" id="page-usuarios">
+        <div class="filtros-bar" style="justify-content:flex-end">
+          <button class="btn btn-primary btn-sm" onclick="modalNuevoUsuario()">+ Nuevo usuario</button>
+        </div>
+        <div id="usuarios-contenido"><div class="loader-wrap"><div class="loader"></div></div></div>
+      </div>
+
+    </div><!-- /tc-content -->
+  </main>
+</div>
+
+<script src="/js/pos.js"></script>
+<script src="/js/apartados.js"></script>
+<script src="/js/inventario.js"></script>
+<script src="/js/app.js"></script>
+<script>document.addEventListener('DOMContentLoaded', appInit);</script>
+</body>
+</html>
